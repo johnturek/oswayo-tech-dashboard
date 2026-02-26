@@ -1,0 +1,23 @@
+services:
+  dashboard:
+    build: .
+    container_name: oswayo-dashboard
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - COOLIFY_URL=http://host.docker.internal:8000
+      - COOLIFY_TOKEN=${COOLIFY_TOKEN}
+      - MS_TENANT_ID=${MS_TENANT_ID}
+      - MS_CLIENT_ID=${MS_CLIENT_ID}
+      - MS_CLIENT_SECRET=${MS_CLIENT_SECRET}
+      - UNIFI_API_KEY=${UNIFI_API_KEY}
+      - UNIFI_HOST=${UNIFI_HOST}
+      - GOOGLE_CREDS_PATH=/app/credentials/google-workspace.json
+      - GOOGLE_ADMIN_EMAIL=jturek@oswayo.com
+    volumes:
+      - ~/.openclaw/credentials:/app/credentials:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
