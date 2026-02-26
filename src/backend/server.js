@@ -8,20 +8,13 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const app = express();
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
 
-// Serve static frontend in production
-if (process.env.NODE_ENV === 'production') {
-  import('path').then(({ join }) => {
-    app.use(express.static(join(__dirname, 'public')));
-    app.get('/', (req, res) => {
-      res.sendFile(join(__dirname, 'public', 'index.html'));
-    });
-  });
-}
+// Serve static frontend files
+app.use(express.static(join(__dirname, 'public')));
 
 // Module registry
 const modules = new Map();
@@ -46,6 +39,13 @@ async function loadModules() {
 // API Routes
 app.get('/api/v1/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+app.get('/api/v1/build', (req, res) => {
+  res.json({
+    commit: process.env.GIT_COMMIT || 'unknown',
+    buildTime: process.env.BUILD_TIME || 'unknown'
+  });
 });
 
 app.get('/api/v1/modules', (req, res) => {
@@ -103,18 +103,15 @@ app.get('/api/v1/status', async (req, res) => {
   });
 });
 
+// Serve index.html for all non-API routes (SPA support)
+app.get('*', (req, res) => {
+  res.sendFile(join(__dirname, 'public', 'index.html'));
+});
+
 // Start server
 loadModules().then(() => {
   app.listen(PORT, () => {
     console.log(`🚀 Dashboard API running on port ${PORT}`);
     console.log(`📊 ${modules.size} modules loaded`);
-  });
-});
-
-// Build info endpoint
-app.get('/api/v1/build', (req, res) => {
-  res.json({
-    commit: process.env.GIT_COMMIT || 'unknown',
-    buildTime: process.env.BUILD_TIME || 'unknown'
   });
 });
