@@ -110,3 +110,11 @@ loadModules().then(() => {
     console.log(`📊 ${modules.size} modules loaded`);
   });
 });
+
+// Build info endpoint
+app.get('/api/v1/build', (req, res) => {
+  res.json({
+    commit: process.env.GIT_COMMIT || 'unknown',
+    buildTime: process.env.BUILD_TIME || 'unknown'
+  });
+});

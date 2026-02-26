@@ -118,6 +118,7 @@ function App() {
   const [statuses, setStatuses] = useState<Record<string, ModuleStatus>>({})
   const [loading, setLoading] = useState(true)
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null)
+  const [buildInfo, setBuildInfo] = useState<{ commit: string; buildTime: string } | null>(null)
 
   const fetchData = async () => {
     try {
@@ -125,6 +126,15 @@ function App() {
       const modulesRes = await fetch(`${API_BASE}/api/v1/modules`)
       const moduleList = await modulesRes.json()
       setModules(moduleList)
+
+      // Fetch build info
+      try {
+        const buildRes = await fetch(`${API_BASE}/api/v1/build`)
+        const buildData = await buildRes.json()
+        setBuildInfo(buildData)
+      } catch (e) {
+        // Build endpoint may not exist in older versions
+      }
 
       // Fetch all statuses
       const statusRes = await fetch(`${API_BASE}/api/v1/status`)
@@ -222,6 +232,11 @@ function App() {
           <p className="text-center text-sm text-slate-600">
             Oswayo Valley School District • Technology Dashboard
           </p>
+          {buildInfo && (
+            <p className="text-center text-xs text-slate-700 mt-1 font-mono">
+              Build: {buildInfo.commit?.substring(0, 7) || 'unknown'}
+            </p>
+          )}
         </div>
       </footer>
     </div>
